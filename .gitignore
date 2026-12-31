@@ -1,0 +1,22 @@
+
+# PlatformIO
+.pio/
+.piolibdeps/
+
+# VS Code
+.vscode/
+
+# Secrets
+include/secrets.h
+secrets.h
+
+# Build files
+build/
+*.o
+*.elf
+*.bin
+*.map
+
+# OS
+.DS_Store
+Thumbs.db
