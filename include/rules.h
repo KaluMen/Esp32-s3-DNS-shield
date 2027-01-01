@@ -6,13 +6,14 @@
 
 struct Rules {
   std::set<std::string> block, allow;
+  bool (*extra)(const char *) = nullptr;  // velika lista
 
   bool blocked(const char *name) const {
     for (const char *p = name; p; p = strchr(p, '.'), p = p ? p + 1 : p) {
       if (allow.count(p)) return false;
       if (block.count(p)) return true;
     }
-    return isBlocked(name);
+    return isBlocked(name) || (extra && extra(name));
   }
   void doBlock(const std::string &d) {
     allow.erase(d);

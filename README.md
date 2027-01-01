@@ -22,6 +22,10 @@ Završena je Faza 5. Projekat je u fazi testiranja na pojedinačnim uređajima, 
 - Domeni (`/add`): blokiranje i dozvoljavanje domena. Pravila se čuvaju na flash-u.
 - Web radi na zasebnom jezgru od DNS-a.
 
+## Velika lista
+
+Pre builda pokrenite `python3 tools/make_list.py` (preuzima HaGeZi listu).
+
 ## Hardver
 
 ESP32-S3 sa 16 MB flash i 8 MB PSRAM, USB data kabl i Wi-Fi mreža na 2.4 GHz.

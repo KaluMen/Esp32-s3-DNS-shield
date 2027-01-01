@@ -2,6 +2,11 @@
 #include <mutex>
 #include "lists.h"
 #include "rules.h"
+#include "bighash.h"
+
+// data/biglist.bin ugradjen u firmware (platformio.ini: board_build.embed_files)
+extern const uint8_t bigStart[] asm("_binary_data_biglist_bin_start");
+extern const uint8_t bigEnd[] asm("_binary_data_biglist_bin_end");
 
 static Rules rules;
 static std::mutex lock;  // menja samo web zadatak, cita i DNS
@@ -24,6 +29,8 @@ static bool save(const char *path, const std::set<std::string> &s) {
 }
 
 void listsBegin() {
+  rules.extra = [](const char *n) { return bigBlocked(n, bigStart, (bigEnd - bigStart) / 8); };
+  Serial.printf("Velika lista: %u domena\n", (unsigned)((bigEnd - bigStart) / 8));
   if (!LittleFS.begin(true)) {  // prvi put formatira
     Serial.println("Liste: flash nije dostupan");
     return;

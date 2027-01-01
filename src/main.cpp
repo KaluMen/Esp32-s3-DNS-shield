@@ -7,6 +7,7 @@
 
 void setup() {
   Serial.begin(115200);
+  Serial.setTxTimeoutMs(0);  // za ESP32-S3 da ne blokira Serial Monitor
   delay(2000);  // vreme da se Serial Monitor poveze
 
   WiFi.mode(WIFI_STA);
