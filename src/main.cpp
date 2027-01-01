@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include "dns.h"
+#include "web.h"
 #include "secrets.h"
 
 void setup() {
@@ -12,10 +13,12 @@ void setup() {
   WiFi.setSleep(false);  // bez Wi-Fi sleep-a DNS odgovara brze
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   dnsBegin();
+  webBegin();
 }
 
 void loop() {
   dnsLoop();
+  webLoop();
 
   static uint32_t lastPrint = 0;
   if (millis() - lastPrint >= 30000) {
