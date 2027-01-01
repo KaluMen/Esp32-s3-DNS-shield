@@ -1,11 +1,19 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiUdp.h>
+#include <mutex>
 #include "blocklist.h"
+#include "lists.h"
 #include "dns.h"
 #include "pending.h"
 
 Stats stats;
+static std::mutex statsLock;  // pise DNS petlja, cita web zadatak
+
+void statsCopy(Stats &out) {
+  std::lock_guard<std::mutex> lock(statsLock);
+  out = stats;
+}
 
 static const IPAddress UPSTREAM(1, 1, 1, 1);
 static WiFiUDP server, upstream;
@@ -39,8 +47,11 @@ void dnsLoop() {
   if (int len = receive(server, false)) {
     char name[256];
     int qend = parseQuestion(buf, len, name);
-    bool blocked = qend && isBlocked(name);
-    stats.add(millis(), (uint32_t)server.remoteIP(), qend ? name : "?", blocked);
+    bool blocked = qend && listsBlocked(name);
+    {
+      std::lock_guard<std::mutex> lock(statsLock);
+      stats.add(millis(), (uint32_t)server.remoteIP(), qend ? name : "?", blocked);
+    }
     Serial.printf("%s %s od %s\n", blocked ? "BLOK" : "OK  ", qend ? name : "?",
                   server.remoteIP().toString().c_str());
     if (blocked) {
@@ -51,6 +62,7 @@ void dnsLoop() {
       if (pendingAdd(table, p)) {
         setId(p.upId);
         send(upstream, UPSTREAM, 53, len);
+        std::lock_guard<std::mutex> lock(statsLock);
         stats.forwarded++;
       } else {
         Serial.println("DNS: tabela puna ili dupli ID, upit odbacen");

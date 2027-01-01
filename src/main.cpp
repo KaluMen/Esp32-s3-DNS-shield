@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include "dns.h"
 #include "web.h"
+#include "lists.h"
 #include "secrets.h"
 
 void setup() {
@@ -12,13 +13,13 @@ void setup() {
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);  // bez Wi-Fi sleep-a DNS odgovara brze
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  listsBegin();
   dnsBegin();
   webBegin();
 }
 
 void loop() {
   dnsLoop();
-  webLoop();
 
   static uint32_t lastPrint = 0;
   if (millis() - lastPrint >= 30000) {
@@ -31,6 +32,7 @@ void loop() {
     Serial.printf("Upiti: %lu | blokirani: %lu | prosledjeni: %lu\n",
                   (unsigned long)stats.total, (unsigned long)stats.blocked,
                   (unsigned long)stats.forwarded);
+    Serial.printf("Slobodan RAM: %u B\n", (unsigned)ESP.getFreeHeap());
   }
   delay(1);
 }

@@ -31,7 +31,7 @@ td:nth-child(2){white-space:normal;word-break:break-all;width:100%}
 </head>
 <body>
 <main>
-<header><h1>DNS Shield</h1><span id="state">Povezivanje…</span></header>
+<header><h1>DNS Shield</h1><a href="/add" style="color:var(--cyan)">Domeni</a><span id="state">Povezivanje…</span></header>
 <div id="ring"><div><span id="pct">0%</span><span class="dim">blokirano</span></div></div>
 <div class="row">
 <div><b id="total">0</b><span class="dim">ukupno</span></div>

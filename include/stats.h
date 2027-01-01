@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-constexpr int EVENTS_MAX = 50;
+constexpr int EVENTS_MAX = 200;
 
 struct Event {
   uint32_t ms, ip;
