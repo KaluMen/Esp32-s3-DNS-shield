@@ -1,18 +1,26 @@
 # ESP32 DNS Shield
 
-Mali DNS filter za kućnu mrežu na ESP32-S3. Cilj je da blokira domene za reklame i praćenje i da na web dashboardu prikaže šta se dešava.
+Mali DNS filter za kućnu mrežu na ESP32-S3, sa web dashboardom. Blokira domene za reklame, praćenje i klađenje.
 
 ## Status
 
-Projekat je u ranoj fazi. Trenutno se ploča samo povezuje na Wi-Fi i ispisuje status na serijski port. DNS filtriranje još ne postoji.
+Završena je Faza 5. Projekat je u fazi testiranja na pojedinačnim uređajima, pre Faze 6.
 
 - [x] Faza 0: provera hardvera i alata
 - [x] Faza 1: prvi firmware i Wi-Fi
-- [ ] Faza 2: DNS proxy (UDP port 53)
-- [ ] Faza 3: blocklist
-- [ ] Faza 4: statistika i pouzdanost
-- [ ] Faza 5: web dashboard
+- [x] Faza 2: DNS proxy (UDP port 53)
+- [x] Faza 3: blocklist
+- [x] Faza 4: statistika i pouzdanost
+- [x] Faza 5: web dashboard, prijava, blocklist i allowlist
 - [ ] Faza 6: integracija u kućnu mrežu
+
+## Mogućnosti
+
+- Prosleđuje dozvoljene upite na `1.1.1.1`.
+- Blokira domen i njegove poddomene.
+- Dashboard (`/`): statistika i poslednjih 200 upita.
+- Domeni (`/add`): blokiranje i dozvoljavanje domena. Pravila se čuvaju na flash-u.
+- Web radi na zasebnom jezgru od DNS-a.
 
 ## Hardver
 
@@ -24,14 +32,18 @@ Potrebni su VS Code i PlatformIO ekstenzija.
 
 1. Klonirajte repozitorijum.
 2. Kopirajte `include/secrets.example.h` u `include/secrets.h`.
-3. U `include/secrets.h` upišite ime i lozinku Wi-Fi mreže.
+3. Upišite Wi-Fi podatke, web korisničko ime i dugu lozinku.
 4. Pokrenite Build, Upload i Serial Monitor (115200).
-
-Fajl `include/secrets.h` je u `.gitignore`. Nemojte ga dodavati u Git.
+5. Rezervišite IP adresu za ESP32 na ruteru i otvorite `http://IP_ADRESA`.
+6. Na jednom uređaju podesite DNS na tu adresu.
 
 ## Ograničenja
 
-DNS filtriranje ne blokira sve reklame, posebno one sa istog domena kao sadržaj. Uređaji koji koriste drugi DNS ili DNS-over-HTTPS zaobilaze filter. Ne izlažite uređaj internetu.
+- Ne uklanja YouTube reklame, ni reklame sa istog domena kao sadržaj.
+- Drugi DNS, IPv6 DNS, DNS-over-HTTPS i VPN zaobilaze filter.
+- Nema TCP DNS, IPv6 ni DNS keša.
+- Dashboard radi preko običnog HTTP-a. Ne izlažite uređaj internetu.
+- Istorija upita se briše pri restartu.
 
 ## Licenca
 
