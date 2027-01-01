@@ -25,6 +25,9 @@ void loop() {
                     WiFi.localIP().toString().c_str(), WiFi.RSSI());
     else
       Serial.printf("Nije povezan (status %d)\n", (int)WiFi.status());
+    Serial.printf("Upiti: %lu | blokirani: %lu | prosledjeni: %lu\n",
+                  (unsigned long)stats.total, (unsigned long)stats.blocked,
+                  (unsigned long)stats.forwarded);
   }
   delay(1);
 }

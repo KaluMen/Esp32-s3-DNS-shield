@@ -1,8 +1,11 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiUdp.h>
+#include "blocklist.h"
 #include "dns.h"
 #include "pending.h"
+
+Stats stats;
 
 static const IPAddress UPSTREAM(1, 1, 1, 1);
 static WiFiUDP server, upstream;
@@ -34,14 +37,24 @@ void dnsBegin() {
 
 void dnsLoop() {
   if (int len = receive(server, false)) {
-    Pending p = {true, (uint16_t)esp_random(), getId(), server.remotePort(),
-                 (uint32_t)server.remoteIP(), millis()};
-    if (pendingAdd(table, p)) {
-      Serial.printf("Upit od %s\n", server.remoteIP().toString().c_str());
-      setId(p.upId);
-      send(upstream, UPSTREAM, 53, len);
+    char name[256];
+    int qend = parseQuestion(buf, len, name);
+    bool blocked = qend && isBlocked(name);
+    stats.add(millis(), (uint32_t)server.remoteIP(), qend ? name : "?", blocked);
+    Serial.printf("%s %s od %s\n", blocked ? "BLOK" : "OK  ", qend ? name : "?",
+                  server.remoteIP().toString().c_str());
+    if (blocked) {
+      send(server, server.remoteIP(), server.remotePort(), blockedReply(buf, qend));
     } else {
-      Serial.println("DNS: tabela puna ili dupli ID, upit odbacen");
+      Pending p = {true, (uint16_t)esp_random(), getId(), server.remotePort(),
+                   (uint32_t)server.remoteIP(), millis()};
+      if (pendingAdd(table, p)) {
+        setId(p.upId);
+        send(upstream, UPSTREAM, 53, len);
+        stats.forwarded++;
+      } else {
+        Serial.println("DNS: tabela puna ili dupli ID, upit odbacen");
+      }
     }
   }
 
